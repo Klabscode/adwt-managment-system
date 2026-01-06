@@ -25,6 +25,7 @@ const UserManagement = () => {
     { id: 'pmo', name: 'Project Management Office (PMO)' },
     { id: 'tnssp', name: 'Tamil Nadu State Scholarship Portal (TNSSP)' },
     { id: 'viduthipaarvai', name: 'Viduthipaarvai' },
+    { id: 'customizable-forms', name: 'Customizable Forms' } // NEW
   ];
 
   const [userPortalAccess, setUserPortalAccess] = useState({

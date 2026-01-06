@@ -5,6 +5,7 @@
   "dependencies": {
     "@fontsource/playfair-display": "^5.1.0",
     "@fontsource/poppins": "^5.1.0",
+    "@mui/icons-material": "^7.3.6",
     "@react-spring/web": "^9.7.4",
     "@testing-library/jest-dom": "^5.17.0",
     "@testing-library/react": "^13.4.0",
@@ -20,6 +21,7 @@
     "react-router-dom": "^6.26.2",
     "react-scripts": "5.0.1",
     "react-slick": "^0.30.2",
+    "recharts": "^3.6.0",
     "slick-carousel": "^1.8.1",
     "web-vitals": "^2.1.4",
     "xlsx": "^0.18.5"

@@ -12,13 +12,19 @@ import {
   LogOut,
   ChevronRight,
   FileText,
-  Database
+  Database,
+  FilePlus,
+  BarChart3,
+  MapPin,
+  Map,
+  Building2
 } from 'lucide-react';
 
 const Sidebar = ({ isSidebarOpen, setIsSidebarOpen, handleLogout }) => {
   const location = useLocation();
   const [userRole, setUserRole] = useState('');
   const [userName, setUserName] = useState('');
+  const [openSubmenu, setOpenSubmenu] = useState(null);
 
   useEffect(() => {
     setUserRole(localStorage.getItem('userRole') || '');
@@ -33,24 +39,53 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen, handleLogout }) => {
           { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
           { name: 'User Management', path: '/user-management', icon: Users },
           { name: 'My Apps', path: '/my-apps', icon: FolderKanban },
-          { name: 'Reports', path: '/reports', icon: FileBarChart },
-          { name: 'Customizable Forms', path: '/customizable-forms', icon: ClipboardEdit }
+          { 
+            name: 'Customizable Forms', 
+            icon: ClipboardEdit,
+            submenu: [
+              { name: 'Dashboard', path: '/customizable-forms-dashboard', icon: LayoutDashboard },
+              { name: 'New Form', path: '/customizable-forms', icon: FilePlus },
+              { name: 'Form Reports', path: '/reports', icon: BarChart3 }
+            ]
+          },
+          { 
+            name: 'Masters', 
+            icon: Database,
+            submenu: [
+              { name: 'District Master', path: '/masters/district', icon: MapPin },
+              { name: 'Taluk Master', path: '/masters/taluk', icon: Map },
+              { name: 'Village Master', path: '/masters/village', icon: Building2 }
+            ]
+          }
         ];
       
-case 'sectionhead':
-  return [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'My Apps', path: '/my-apps', icon: FolderKanban },
-    { name: 'Fill Forms', path: '/fill-forms', icon: FileText },
-    { name: 'Customizable Forms', path: '/customizable-forms', icon: ClipboardEdit },
-    { name: 'Reports', path: '/reports', icon: FileBarChart }
-  ];  
-case 'districtuser':
-  return [
-    { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
-    { name: 'My Apps', path: '/my-apps', icon: FolderKanban },
-    { name: 'Fill Forms', path: '/fill-forms', icon: FileText }
-  ];
+      case 'sectionhead':
+        return [
+          { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+          { name: 'My Apps', path: '/my-apps', icon: FolderKanban },
+          { name: 'Fill Forms', path: '/fill-forms', icon: FileText },
+          { 
+            name: 'Customizable Forms', 
+            icon: ClipboardEdit,
+            submenu: [
+              { name: 'New Form', path: '/customizable-forms', icon: FilePlus }
+            ]
+          },
+          { 
+            name: 'Reports', 
+            icon: FileBarChart,
+            submenu: [
+              { name: 'Forms Report', path: '/reports', icon: BarChart3 }
+            ]
+          }
+        ];
+      
+      case 'districtuser':
+        return [
+          { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+          { name: 'My Apps', path: '/my-apps', icon: FolderKanban },
+          { name: 'Fill Forms', path: '/fill-forms', icon: FileText }
+        ];
       
       default:
         return [
@@ -61,6 +96,11 @@ case 'districtuser':
 
   const menuItems = getMenuItems();
   const isActive = (path) => location.pathname === path;
+  const isSubmenuActive = (submenu) => submenu?.some(item => location.pathname === item.path);
+
+  const toggleSubmenu = (itemName) => {
+    setOpenSubmenu(openSubmenu === itemName ? null : itemName);
+  };
 
   return (
     <>
@@ -94,25 +134,81 @@ case 'districtuser':
               {menuItems.map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.path);
+                const hasSubmenu = item.submenu && item.submenu.length > 0;
+                const submenuOpen = openSubmenu === item.name;
+                const submenuActive = isSubmenuActive(item.submenu);
+
                 return (
-                  <Link
-                    key={item.path}
-                    to={item.path}
-                    onClick={() => setIsSidebarOpen(false)}
-                    className={`
-                      flex items-center justify-between gap-3 px-4 py-3 transition-all duration-200
-                      ${active 
-                        ? 'bg-[#3d82c4] text-white shadow-md' 
-                        : 'text-gray-700 hover:bg-gray-100'
-                      }
-                    `}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-5 h-5 flex-shrink-0" />
-                      <span className="font-medium text-sm">{item.name}</span>
-                    </div>
-                    {active && <ChevronRight className="w-4 h-4" />}
-                  </Link>
+                  <div key={item.name}>
+                    {/* Main Menu Item */}
+                    {hasSubmenu ? (
+                      <button
+                        onClick={() => toggleSubmenu(item.name)}
+                        className={`
+                          w-full flex items-center justify-between gap-3 px-4 py-3 transition-all duration-200
+                          ${submenuActive || submenuOpen
+                            ? 'bg-[#3d82c4] text-white shadow-md' 
+                            : 'text-gray-700 hover:bg-gray-100'
+                          }
+                        `}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon className="w-5 h-5 flex-shrink-0" />
+                          <span className="font-medium text-sm">{item.name}</span>
+                        </div>
+                        <ChevronRight 
+                          className={`w-4 h-4 transition-transform duration-200 ${
+                            submenuOpen ? 'rotate-90' : ''
+                          }`} 
+                        />
+                      </button>
+                    ) : (
+                      <Link
+                        to={item.path}
+                        onClick={() => setIsSidebarOpen(false)}
+                        className={`
+                          flex items-center justify-between gap-3 px-4 py-3 transition-all duration-200
+                          ${active 
+                            ? 'bg-[#3d82c4] text-white shadow-md' 
+                            : 'text-gray-700 hover:bg-gray-100'
+                          }
+                        `}
+                      >
+                        <div className="flex items-center gap-3">
+                          <Icon className="w-5 h-5 flex-shrink-0" />
+                          <span className="font-medium text-sm">{item.name}</span>
+                        </div>
+                        {active && <ChevronRight className="w-4 h-4" />}
+                      </Link>
+                    )}
+
+                    {/* Submenu Items */}
+                    {hasSubmenu && submenuOpen && (
+                      <div className="ml-4 mt-1 space-y-1">
+                        {item.submenu.map((subItem) => {
+                          const SubIcon = subItem.icon;
+                          const subActive = isActive(subItem.path);
+                          return (
+                            <Link
+                              key={subItem.path}
+                              to={subItem.path}
+                              onClick={() => setIsSidebarOpen(false)}
+                              className={`
+                                flex items-center gap-3 px-4 py-2.5 transition-all duration-200 text-sm
+                                ${subActive 
+                                  ? 'bg-[#2d6fad] text-white' 
+                                  : 'text-gray-600 hover:bg-gray-100'
+                                }
+                              `}
+                            >
+                              <SubIcon className="w-4 h-4 flex-shrink-0" />
+                              <span className="font-medium">{subItem.name}</span>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
             </div>

@@ -8,6 +8,8 @@ import MyApps from './Pages/MyApps';
 import CustomizableForms from './Pages/FormBuilder';
 import Reports from './Pages/Reports';
 import FillForms from './Pages/FillForms';
+import CustomDashboard from './Pages/Formsdashboard';
+
 function App() {
   return (
     <Router>
@@ -23,6 +25,7 @@ function App() {
             <Route path="/customizable-forms" element={<CustomizableForms />} />
             <Route path="/reports" element={<Reports />} />
             <Route path="/fill-forms" element={<FillForms />} />
+            <Route path="/customizable-forms-dashboard" element={<CustomDashboard />} />
             {/* Add more routes here */}
           </Route>
           
